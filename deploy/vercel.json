@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/deck", "destination": "/deck.html" },
+    { "source": "/ppt", "destination": "/deck.html" },
+    { "source": "/ppt.html", "destination": "/deck.html" }
+  ],
+  "functions": {
+    "api/chat.js": { "maxDuration": 60 }
+  }
+}

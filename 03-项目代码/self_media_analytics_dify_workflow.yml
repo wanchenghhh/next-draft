@@ -335,7 +335,7 @@ workflow:
             type: string
           need_sop:
             type: string
-        selected: true
+        selected: false
         title: 解析意图JSON
         type: code
         variables:
@@ -351,7 +351,7 @@ workflow:
       positionAbsolute:
         x: 580
         y: 300
-      selected: true
+      selected: false
       type: custom
       width: 243
     - data:
@@ -468,7 +468,7 @@ workflow:
         selected: false
         title: 知识检索（运营规则与指标口径）
         type: knowledge-retrieval
-      height: 135
+      height: 151
       id: '1798035688003'
       position:
         x: 1380
@@ -521,7 +521,7 @@ workflow:
         title: 知识库问答（通义）
         type: llm
         variables: []
-      height: 133
+      height: 149
       id: '1700000000021'
       position:
         x: 1640
@@ -592,7 +592,16 @@ workflow:
             \ 曝光量, views 阅读/播放量, likes 点赞, favorites 收藏/在看, comments 评论, shares 转发,\
             \ new_followers 当日新增粉丝, completion_rate DECIMAL(5,4) 完读率 0~1)\n4) content_conversions\
             \ (id PK, content_id FK->contents.content_id, stat_date DATE, click_links\
-            \ 外链点击, leads 有效线索, paid_orders 成交订单, revenue 营收)"
+            \ 外链点击, leads 有效线索, paid_orders 成交订单, revenue 营收)\n11. 需要对聚合后的结果再过滤、排序、取前\
+            \ N 时（例如“阅读量前 5 但完读率低于 30%”）：必须写成「内层子查询先按 content_id 聚合 -> 外层 WHERE 过滤比率\
+            \ -> ORDER BY 排序 -> LIMIT N」，禁止把 HAVING 写在 ORDER BY / LIMIT 之后，也不要直接在外层\
+            \ WHERE 里引用 SELECT 别名，标准写法示例：\nSELECT * FROM (\n  SELECT c.content_id,\
+            \ c.title, SUM(m.views) AS total_views, ROUND(AVG(m.completion_rate) *\
+            \ 100, 2) AS completion_rate_pct\n  FROM contents c\n  JOIN content_metrics_daily\
+            \ m ON m.content_id = c.content_id\n  WHERE m.stat_date BETWEEN '2026-11-23'\
+            \ AND '2026-12-22'\n  GROUP BY c.content_id, c.title\n) t\nWHERE t.completion_rate_pct\
+            \ < 30\nORDER BY t.total_views DESC\nLIMIT 5;\n12. SQL 中最多出现一个顶层 LIMIT（必须位于整条语句的最后），子查询内部如需\
+            \ LIMIT 必须写在子查询自己的最后。"
         - id: p-sql-usr
           role: user
           text: '{{#sys.query#}}'
@@ -624,9 +633,9 @@ workflow:
           is_safe\": \"false\", \"reason\": \"禁止多语句执行\"}\n    if \"FOR UPDATE\" in\
           \ upper or \"LOCK IN SHARE MODE\" in upper:\n        return {\"safe_sql\"\
           : FALLBACK_SQL, \"is_safe\": \"false\", \"reason\": \"禁止加锁查询\"}\n    if\
-          \ not re.search(r\"\\bLIMIT\\s+\\d+\\s*$\", upper):\n        sql += \" LIMIT\
-          \ 100\"\n    return {\"safe_sql\": sql, \"is_safe\": \"true\", \"reason\"\
-          : \"ok\"}\n"
+          \ not re.search(r\"\\blimit\\b\", sql, flags=re.IGNORECASE):\n        sql\
+          \ += \" LIMIT 100\"\n    return {\"safe_sql\": sql, \"is_safe\": \"true\"\
+          , \"reason\": \"ok\"}\n"
         code_language: python3
         desc: 只读 SQL 安全校验与 LIMIT 保护
         outputs:
@@ -748,7 +757,7 @@ workflow:
       positionAbsolute:
         x: 2680
         y: 520
-      selected: false
+      selected: true
       type: custom
       width: 243
     - data:
@@ -1159,7 +1168,7 @@ workflow:
           - '1700000000001'
           - sys.query
           variable: query
-      height: 97
+      height: 113
       id: '1798035688004'
       position:
         x: 1120
@@ -1173,6 +1182,6 @@ workflow:
       type: custom
       width: 243
     viewport:
-      x: -716.2583484311333
-      y: -14.188299462032205
-      zoom: 0.7578582832551992
+      x: 91.565783726056
+      y: 175.91043936655768
+      zoom: 0.25

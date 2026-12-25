@@ -4,7 +4,7 @@
 下一稿 - 前端本地服务
 
 作用：
-1. 提供网页：GET /  ->  web/index.html；GET /deck ->  00-prd文档/下一稿_产品汇报_编辑部版.html（翻页汇报）
+1. 提供网页：GET /  ->  web/index.html；GET /deck ->  ../01-prd文档/下一稿_产品汇报_编辑部版.html（翻页汇报）
 2. 转发提问：POST /api/chat  <- {"query": "..."}  ->  以流式方式转发给 Dify，并把结果原样流回网页
    （Dify 访问密钥只保存在本服务，不写进网页）
 3. 提供总览数据：GET /api/overview  ->  用只读账号查询 MySQL，算出总览页需要的数字
@@ -25,8 +25,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pymysql
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(BASE_DIR)
 WEB_DIR = os.path.join(BASE_DIR, "web")
-DECK_FILE = os.path.join(BASE_DIR, "00-prd文档", "下一稿_产品汇报_编辑部版.html")
+DECK_FILE = os.path.join(PROJECT_ROOT, "01-prd文档", "下一稿_产品汇报_编辑部版.html")
 CHAT_USER = "web-reader"
 
 
