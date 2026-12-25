@@ -1,0 +1,36 @@
+# 本地配置（含密钥/密码，勿提交）
+web_server.env
+sql_api.env
+.wf_token
+*.local
+
+# 运行产物
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 备份与临时文件
+backup/
+*.tmp
+
+# 本地参考稿与过程稿，不进仓库
+之前的几个前端版本/
+
+# 文档 / 数据 / 品牌图标：只留在本地，不进 GitHub（仓库只放产品代码）
+00-prd文档/
+01-RAG知识库/
+02-sql数据/
+品牌图标/
+验收记录/
+README.md
+dify_prompts_and_setup.md
+启动下一稿.bat
+
+# 工作流导出原稿（含明文密码，绝不提交）
+下一稿 (2).yml
+*.yml.bak
+
+# 工具侧生成目录
+.workbuddy-ai/

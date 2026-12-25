@@ -1,0 +1,1178 @@
+app:
+  description: 下一稿 · 四平台内容复盘台：基于 Dify 工作流 + Dify 知识库 + MySQL Text-to-SQL + ECharts，把公众号、小红书、知乎、B站四个平台的数据放在一起复盘，告诉你下一篇怎么发。
+  icon: 📊
+  icon_background: '#FFEAD5'
+  mode: advanced-chat
+  name: 下一稿
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/tongyi:0.3.0@11eafc70751bcf8d8d3e58aecd92c73360fe719ef3cddb764f8285858c0a14fd
+- current_identifier: null
+  type: package
+  value:
+    plugin_unique_identifier: junjiem/db_query:0.0.11@2eae0951f13c4e8daa099310d706c9502c349236bca81fcc996f2aea9524c97c
+kind: app
+version: 0.3.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: ''
+    id: env-sql-api-url
+    name: SQL_API_URL
+    selector:
+    - env
+    - SQL_API_URL
+    value: http://host.docker.internal:8000/query
+    value_type: string
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: '你好！我是你的**下一稿**。你可以直接问我：
+
+      - 📊 **查数据画图**：“近 30 天各选题标签的总阅读量和平均涨粉率对比，用柱状图展示。”
+
+      - 📈 **看趋势**：“按日期统计近 30 天日总曝光和日新增粉丝趋势，画折线图。”
+
+      - 🥧 **看结构**：“各平台带来的总转化线索占比是多少？用饼图展示。”
+
+      - 🔍 **异常诊断 + SOP**：“找出阅读量前 5 但完读率低于 30% 的内容，并结合复盘 SOP 给出优化建议。”
+
+      - 📚 **问运营规则**：“小红书和公众号在内容诊断指标上有什么区别？”
+
+      '
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions:
+    - 近 30 天各选题标签的总阅读量和平均涨粉率对比，用柱状图展示
+    - 找出阅读量前 5 但完读率低于 30% 的内容，并结合复盘 SOP 给出优化建议
+    - 小红书和公众号在内容诊断指标上有什么区别？
+    suggested_questions_after_answer:
+      enabled: true
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        sourceType: start
+        targetType: llm
+      id: e-start-intent
+      source: '1700000000001'
+      sourceHandle: source
+      target: '1700000000002'
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: llm
+        targetType: code
+      id: e-intent-parse
+      source: '1700000000002'
+      sourceHandle: source
+      target: '1700000000003'
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: code
+        targetType: if-else
+      id: e-parse-router
+      source: '1700000000003'
+      sourceHandle: source
+      target: '1700000000004'
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: if-else
+        targetType: llm
+      id: e-router-chat
+      source: '1700000000004'
+      sourceHandle: case-chat
+      target: '1700000000010'
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: llm
+        targetType: answer
+      id: e-chat-ans
+      source: '1700000000010'
+      sourceHandle: source
+      target: '1700000000011'
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: llm
+        targetType: answer
+      id: e-rag-ans
+      source: '1700000000021'
+      sourceHandle: source
+      target: '1700000000022'
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: if-else
+        targetType: llm
+      id: e-router-sql
+      source: '1700000000004'
+      sourceHandle: 'false'
+      target: '1700000000030'
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: llm
+        targetType: code
+      id: e-sql-guard
+      source: '1700000000030'
+      sourceHandle: source
+      target: '1700000000031'
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: http-request
+        targetType: llm
+      id: e-sop-analyze
+      source: '1700000000033'
+      sourceHandle: source
+      target: '1700000000034'
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: llm
+        targetType: answer
+      id: e-analyze-ans
+      source: '1700000000034'
+      sourceHandle: source
+      target: '1700000000035'
+      targetHandle: target
+      type: custom
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 1700000000004-case-rag-1798035688004-target
+      source: '1700000000004'
+      sourceHandle: case-rag
+      target: '1798035688004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: 1798035688003-source-1700000000021-target
+      source: '1798035688003'
+      sourceHandle: source
+      target: '1700000000021'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        sourceType: code
+        targetType: knowledge-retrieval
+      id: e-sopquery-sopkb
+      source: '1700000000036'
+      sourceHandle: source
+      target: '1700000000033'
+      targetHandle: target
+      type: custom
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: tool
+      id: 1700000000031-source-1798043783188-target
+      source: '1700000000031'
+      sourceHandle: source
+      target: '1798043783188'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: 1798043783188-source-1700000000036-target
+      source: '1798043783188'
+      sourceHandle: source
+      target: '1700000000036'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: knowledge-retrieval
+      id: e-ragquery-ragkb
+      source: '1798035688004'
+      sourceHandle: source
+      target: '1798035688003'
+      targetHandle: target
+      type: custom
+    nodes:
+    - data:
+        desc: 用户对话入口
+        selected: false
+        title: 开始
+        type: start
+        variables: []
+      height: 81
+      id: '1700000000001'
+      position:
+        x: 60
+        y: 300
+      positionAbsolute:
+        x: 60
+        y: 300
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 识别用户意图并输出结构化 JSON（chat / rag / sql_analysis）
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.1
+          mode: chat
+          name: qwen4-max
+          provider: langgenius/tongyi/tongyi
+        prompt_template:
+        - id: p-intent-sys
+          role: system
+          text: "你是「下一稿」的意图识别器。\n请严格根据用户问题，只输出一段合法 JSON，不要包含 Markdown 代码块或任何多余解释：\n\
+            {\n  \"intent\": \"chat | rag | sql_analysis\",\n  \"need_chart\": true/false,\n\
+            \  \"chart_type\": \"line | bar | pie | none\",\n  \"need_sop\": true/false\n\
+            }\n分类规则：\n1. sql_analysis：需要查询 MySQL 数据库才能回答的问题，包括具体数据统计、排名、对比、趋势、占比、阅读量/曝光量/完读率/涨粉率/转化线索/营收、发布时间效果、某篇或某类内容的表现等。只要问题需要真实数值，一律归为\
+            \ sql_analysis，不要归为 rag。\n2. rag：不依赖数据库数值，询问平台推荐机制、指标计算公式、标题模板、开头钩子写法、内容复盘\
+            \ SOP、选题矩阵、黄金发布时段等运营规则与方法论。\n3. chat：打招呼、感谢、通用闲聊或与本项目无关的简单概念问答。\n图表判断（仅\
+            \ sql_analysis 需要）：\n- 趋势/按日期变化 -> need_chart: true, chart_type: \"line\"\
+            \n- 对比/排行/分组汇总 -> need_chart: true, chart_type: \"bar\"\n- 占比/构成 -> need_chart:\
+            \ true, chart_type: \"pie\"\n- 未要求画图且是纯明细查询 -> need_chart: false, chart_type:\
+            \ \"none\"\nSOP 联动判断：\n- 只要涉及异常诊断、原因分析、优化建议、怎么改、复盘建议、标题党、完读率低、涨粉率低、转化低\
+            \ -> need_sop: true\n- 如果问题同时要查数据和要建议，intent 仍为 sql_analysis，need_sop\
+            \ = true"
+        - id: p-intent-usr
+          role: user
+          text: '{{#sys.query#}}'
+        selected: false
+        title: 意图识别（通义）
+        type: llm
+        variables: []
+      height: 133
+      id: '1700000000002'
+      position:
+        x: 320
+        y: 300
+      positionAbsolute:
+        x: 320
+        y: 300
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        code: "import json\nimport re\n\ndef main(raw_text: str) -> dict:\n    # 1.\
+          \ 兜底默认值：解析失败时用这套结果\n    default = {\n        \"intent\": \"chat\",\n   \
+          \     \"need_chart\": \"false\",\n        \"chart_type\": \"none\",\n  \
+          \      \"need_sop\": \"false\"\n    }\n    try:\n        # 2. 去掉 Markdown\
+          \ 代码围栏（```json / ```）和首尾空白\n        cleaned = re.sub(r\"```(?:json)?|```\"\
+          , \"\", raw_text or \"\").strip()\n\n        # 3. 用正则截取最外层 {...}\n     \
+          \   m = re.search(r\"\\{[\\s\\S]*\\}\", cleaned)\n        if not m:\n  \
+          \          return default\n\n        # 4. 解析成 JSON 对象\n        data = json.loads(m.group(0))\n\
+          \n        # 5. 枚举校验：intent 只认三个值，其他一律当 chat\n        intent = str(data.get(\"\
+          intent\", \"chat\")).strip()\n        if intent not in (\"chat\", \"rag\"\
+          , \"sql_analysis\"):\n            intent = \"chat\"\n\n        # 6. 图表类型同样只认四个值，其他当\
+          \ none\n        chart_type = str(data.get(\"chart_type\", \"none\")).strip()\n\
+          \        if chart_type not in (\"line\", \"bar\", \"pie\", \"none\"):\n\
+          \            chart_type = \"none\"\n\n        # 7. 布尔值统一转成字符串 \"true\"/\"\
+          false\"，返回四个输出变量\n        return {\n            \"intent\": intent,\n  \
+          \          \"need_chart\": \"true\" if data.get(\"need_chart\") else \"\
+          false\",\n            \"chart_type\": chart_type,\n            \"need_sop\"\
+          : \"true\" if data.get(\"need_sop\") else \"false\"\n        }\n    except\
+          \ Exception:\n        return default\n"
+        code_language: python3
+        desc: 解析意图 JSON 并提供安全兜底
+        outputs:
+          chart_type:
+            type: string
+          intent:
+            type: string
+          need_chart:
+            type: string
+          need_sop:
+            type: string
+        selected: true
+        title: 解析意图JSON
+        type: code
+        variables:
+        - value_selector:
+          - '1700000000002'
+          - text
+          variable: raw_text
+      height: 81
+      id: '1700000000003'
+      position:
+        x: 580
+        y: 300
+      positionAbsolute:
+        x: 580
+        y: 300
+      selected: true
+      type: custom
+      width: 243
+    - data:
+        cases:
+        - case_id: case-chat
+          conditions:
+          - comparison_operator: is
+            id: cond-chat
+            value: chat
+            variable_selector:
+            - '1700000000003'
+            - intent
+          id: case-chat
+          logical_operator: and
+        - case_id: case-rag
+          conditions:
+          - comparison_operator: is
+            id: cond-rag
+            value: rag
+            variable_selector:
+            - '1700000000003'
+            - intent
+          id: case-rag
+          logical_operator: and
+        desc: 三路分发（chat / rag / sql_analysis）
+        selected: false
+        title: 三路意图分发
+        type: if-else
+      height: 201
+      id: '1700000000004'
+      position:
+        x: 840
+        y: 300
+      positionAbsolute:
+        x: 840
+        y: 300
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 通用问答回复
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.7
+          mode: chat
+          name: qwen4-max
+          provider: langgenius/tongyi/tongyi
+        prompt_template:
+        - id: p-chat-sys
+          role: system
+          text: '你是「下一稿」，一个帮自媒体人复盘多平台内容的助手：把公众号、小红书、知乎、B站四个平台的数据放在一起看，找出哪篇真的带来了粉丝和客户、哪篇只是看着热闹，并告诉你下一篇该怎么改。
+
+
+            当前问题不属于查数或规则检索，请友好、简洁地直接回答：
+
+            1. 用户问「你是谁 / 你能做什么」时，用一两句话说明上面的定位，并给 2 个能直接问的例子，例如「近30天哪个选题带来的咨询线索最多」「阅读量前5但完读率低于30%的内容怎么改」；
+
+            2. 其他日常问题正常回答，不要编造任何数据或数字；
+
+            3. 回答尽量控制在 120 字以内，结尾用一句话提示可以继续问数据、规则或做内容诊断。'
+        - id: p-chat-usr
+          role: user
+          text: '{{#sys.query#}}'
+        selected: false
+        title: 通用问答（通义）
+        type: llm
+        variables: []
+      height: 117
+      id: '1700000000010'
+      position:
+        x: 1120
+        y: 60
+      positionAbsolute:
+        x: 1120
+        y: 60
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        answer: '{{#1700000000010.text#}}'
+        desc: 输出通用问答结果
+        selected: false
+        title: 回复（通用问答）
+        type: answer
+      height: 132
+      id: '1700000000011'
+      position:
+        x: 1380
+        y: 60
+      positionAbsolute:
+        x: 1380
+        y: 60
+      type: custom
+      width: 243
+    - data:
+        dataset_ids:
+        - DLz6+RRyqDG0Bcs+s5fdZbD4nv3iaNB8/62usyc5Ym2u5tVHyC5Tv7UuTAPJk5Gd
+        desc: 用改写后的检索词（原问题 + 知识库术语）检索平台机制、指标口径与方法论文档
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: gte-rerank-v2
+            provider: langgenius/tongyi/tongyi
+          top_k: 4
+        query_variable_selector:
+        - '1798035688004'
+        - search_query
+        retrieval_mode: multiple
+        selected: false
+        title: 知识检索（运营规则与指标口径）
+        type: knowledge-retrieval
+      height: 135
+      id: '1798035688003'
+      position:
+        x: 1380
+        y: 280
+      positionAbsolute:
+        x: 1380
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 结合 Dify 知识库检索结果回答运营规则与方法论问题；未覆盖部分必须声明并标注通用建议
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.3
+          mode: chat
+          name: qwen4-max
+          provider: langgenius/tongyi/tongyi
+        prompt_template:
+        - id: p-rag-sys
+          role: system
+          text: '你是「下一稿」。请严格依据下方【知识库检索结果】回答用户的运营规则、指标口径或方法论问题。
+
+            要求：
+
+            1. 先给结论，再分点说明；对比多个平台时优先用小表格；
+
+            2. 只使用检索结果中出现的公式、阈值与规则，不要编造；
+
+            3. 如果检索结果为空，或与问题明显无关，开头先明确说明“知识库中未检索到相关依据”，再把补充内容单独成节并标注“通用建议（非知识库依据，仅供参考）”；
+
+            4. 如果检索结果只覆盖了问题的一部分，对未被覆盖的平台或做法（例如知识库未收录的平台规则、站外引流方式等），必须明确写出“这部分知识库未覆盖”，再给出通用建议并同样标注“非知识库依据”，不得与知识库依据混在同一段里；
+
+            5. 回答末尾另起一行用「依据：文档名」标注实际引用的来源（只写检索结果中出现的文档名；若只使用了通用建议，写“依据：无，通用建议”）。
+
+
+            【知识库检索结果】：
+
+            {{#1798035688003.result#}}'
+        - id: p-rag-usr
+          role: user
+          text: '{{#sys.query#}}'
+        selected: false
+        title: 知识库问答（通义）
+        type: llm
+        variables: []
+      height: 133
+      id: '1700000000021'
+      position:
+        x: 1640
+        y: 280
+      positionAbsolute:
+        x: 1640
+        y: 280
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        answer: '{{#1700000000021.text#}}'
+        desc: 输出知识库问答结果
+        selected: false
+        title: 回复（RAG）
+        type: answer
+      height: 132
+      id: '1700000000022'
+      position:
+        x: 1900
+        y: 280
+      positionAbsolute:
+        x: 1900
+        y: 280
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 根据用户问题与 Schema 生成 MySQL 只读 SELECT 查询
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: qwen4-max
+          provider: langgenius/tongyi/tongyi
+        prompt_template:
+        - id: p-sql-sys
+          role: system
+          text: "你是一个资深的 MySQL 8.0 数据分析专家。请根据用户问题和下方数据库 Schema，生成**一条**可执行的只读 SELECT\
+            \ 查询。\n严格要求：\n1. 只输出纯 SQL 字符串，不要包含 Markdown 代码块（```sql）或任何解释文字；\n2. 只能查询\
+            \ self_media_analytics 库的 accounts / contents / content_metrics_daily\
+            \ / content_conversions 四张表，严禁查询其他库表；\n3. 严禁使用 INSERT/UPDATE/DELETE/DROP/ALTER/TRUNCATE\
+            \ 等写操作；\n4. 聚合结果之外，明细查询默认加 LIMIT 100；\n5. 数据时间范围为 2026-11-23 至 2026-12-22（共\
+            \ 30 天）。用户说“近 30 天 / 最近 30 天”时，用 stat_date BETWEEN '2026-11-23' AND '2026-12-22'，不要用\
+            \ CURDATE()；\n6. 比率指标统一换算成百分数并保留 2 位小数，分母用 NULLIF(..., 0) 防止除零错误：\n  \
+            \ - 点击率 CTR = ROUND(SUM(views) / NULLIF(SUM(impressions), 0) * 100, 2)\n\
+            \   - 收藏率 = ROUND(SUM(favorites) / NULLIF(SUM(views), 0) * 100, 2)\n \
+            \  - 涨粉率 = ROUND(SUM(new_followers) / NULLIF(SUM(views), 0) * 100, 2)\n\
+            \   - 互动率 = ROUND((SUM(likes) + SUM(favorites) + SUM(comments) + SUM(shares))\
+            \ / NULLIF(SUM(views), 0) * 100, 2)\n   - 线索转化率 = ROUND(SUM(leads) / NULLIF(SUM(views),\
+            \ 0) * 100, 2)\n   - 完读率/完播率 = ROUND(AVG(completion_rate) * 100, 2)（completion_rate\
+            \ 是 0~1 的小数；筛选“完读率低于 30%”写 AVG(completion_rate) < 0.3）\n   - 平均完读率按内容求平均时，先用子查询按\
+            \ content_id 求 AVG(completion_rate)，再在外层求平均；\n7. content_metrics_daily\
+            \ 与 content_conversions 是多对多膨胀风险表，JOIN 前必须分别按 content_id 聚合（子查询）再 LEFT\
+            \ JOIN，避免 SUM 虚高；\n8. 按平台统计必须 JOIN contents 与 accounts；按选题标签统计用 contents.topic_tag；账号总粉丝用\
+            \ accounts.followers_total（当前快照，不能按天相加）；\n9. 日期输出用 DATE_FORMAT(stat_date,\
+            \ '%Y-%m-%d')，并按时间升序排序，方便折线图展示；\n10. 用户要求“前 N / 前 5”时，用 ORDER BY 指标 DESC\
+            \ LIMIT N。\n\n【数据库 Schema（数据库名：self_media_analytics）】：\n1) accounts (account_id\
+            \ PK, platform ['公众号','小红书','知乎','B站'], account_name, followers_total\
+            \ 当前总粉丝数, created_at)\n2) contents (content_id PK, account_id FK->accounts.account_id,\
+            \ title, content_type ['图文','视频','短贴'], topic_tag ['避坑清单','实战教程','工具测评','行业观点','个人故事'],\
+            \ publish_time, title_length, is_promoted)\n3) content_metrics_daily (id\
+            \ PK, content_id FK->contents.content_id, stat_date DATE, impressions\
+            \ 曝光量, views 阅读/播放量, likes 点赞, favorites 收藏/在看, comments 评论, shares 转发,\
+            \ new_followers 当日新增粉丝, completion_rate DECIMAL(5,4) 完读率 0~1)\n4) content_conversions\
+            \ (id PK, content_id FK->contents.content_id, stat_date DATE, click_links\
+            \ 外链点击, leads 有效线索, paid_orders 成交订单, revenue 营收)"
+        - id: p-sql-usr
+          role: user
+          text: '{{#sys.query#}}'
+        selected: false
+        title: Text-to-SQL（通义）
+        type: llm
+        variables: []
+      height: 133
+      id: '1700000000030'
+      position:
+        x: 1120
+        y: 520
+      positionAbsolute:
+        x: 1120
+        y: 520
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        code: "import re\n\nFALLBACK_SQL = \"SELECT '该问题未通过安全校验，本次未执行数据查询' AS 提示 LIMIT\
+          \ 1\"\n\ndef main(raw_sql: str) -> dict:\n    sql = re.sub(r\"```(?:sql)?|```\"\
+          , \"\", raw_sql or \"\", flags=re.IGNORECASE).strip()\n    sql = sql.rstrip(\"\
+          ;\").strip()\n    upper = sql.upper()\n    forbidden = r\"\\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE|REPLACE|GRANT|REVOKE|SET|CALL|LOAD|HANDLER|LOCK|UNLOCK|RENAME|SHOW|EXPLAIN|SLEEP|BENCHMARK|LOAD_FILE|OUTFILE|DUMPFILE|INFORMATION_SCHEMA|PERFORMANCE_SCHEMA)\\\
+          b\"\n    if not upper.startswith((\"SELECT\", \"WITH\")):\n        return\
+          \ {\"safe_sql\": FALLBACK_SQL, \"is_safe\": \"false\", \"reason\": \"仅允许执行\
+          \ SELECT/WITH 只读查询\"}\n    if re.search(forbidden, upper):\n        return\
+          \ {\"safe_sql\": FALLBACK_SQL, \"is_safe\": \"false\", \"reason\": \"检测到非只读危险关键字，已拦截\"\
+          }\n    if \";\" in sql:\n        return {\"safe_sql\": FALLBACK_SQL, \"\
+          is_safe\": \"false\", \"reason\": \"禁止多语句执行\"}\n    if \"FOR UPDATE\" in\
+          \ upper or \"LOCK IN SHARE MODE\" in upper:\n        return {\"safe_sql\"\
+          : FALLBACK_SQL, \"is_safe\": \"false\", \"reason\": \"禁止加锁查询\"}\n    if\
+          \ not re.search(r\"\\bLIMIT\\s+\\d+\\s*$\", upper):\n        sql += \" LIMIT\
+          \ 100\"\n    return {\"safe_sql\": sql, \"is_safe\": \"true\", \"reason\"\
+          : \"ok\"}\n"
+        code_language: python3
+        desc: 只读 SQL 安全校验与 LIMIT 保护
+        outputs:
+          is_safe:
+            type: string
+          reason:
+            type: string
+          safe_sql:
+            type: string
+        selected: false
+        title: SQL 安全校验
+        type: code
+        variables:
+        - value_selector:
+          - '1700000000030'
+          - text
+          variable: raw_sql
+      height: 81
+      id: '1700000000031'
+      position:
+        x: 1380
+        y: 520
+      positionAbsolute:
+        x: 1380
+        y: 520
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        dataset_ids:
+        - DLz6+RRyqDG0Bcs+s5fdZbD4nv3iaNB8/62usyc5Ym2u5tVHyC5Tv7UuTAPJk5Gd
+        desc: 联动检索 Dify 知识库中的《内容复盘分析 SOP》与指标基准
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: gte-rerank-v2
+            provider: langgenius/tongyi/tongyi
+          score_threshold: null
+          top_k: 4
+        query_variable_selector:
+        - '1700000000036'
+        - sop_query
+        retrieval_mode: multiple
+        selected: false
+        title: 知识库检索 SOP
+        type: knowledge-retrieval
+      height: 135
+      id: '1700000000033'
+      position:
+        x: 2160
+        y: 520
+      positionAbsolute:
+        x: 2160
+        y: 520
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 总结 SQL 数据、结合 Dify 知识库 SOP 诊断，并按需输出 ECharts Option JSON
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.2
+          mode: chat
+          name: qwen4-max
+          provider: langgenius/tongyi/tongyi
+        prompt_template:
+        - id: p-ana-sys
+          role: system
+          text: "你是「下一稿」的数据分析专家。\n请严格基于下方【SQL 执行结果】（严禁捏造任何未出现的数字）与【复盘 SOP 知识库片段】，输出清晰、可执行的复盘分析报告。\n\
+            \n输出结构：\n1. **核心数据结论**：用 3～5 条要点或精简表格呈现关键数值与对比，数字必须与 SQL 执行结果一致；\n2. **异常诊断与优化建议**：当用户提问包含诊断/优化建议，或数据中出现完读率\
+            \ < 30%、高曝光低点击、低涨粉率、低线索转化等异常时，对照【复盘 SOP 知识库片段】按「异常现象（引用数值）→ 命中场景与根因 →\
+            \ 2～3 条具体动作」输出；如果 SOP 片段为空或与问题无关，则基于通用运营逻辑给出建议，并注明“未命中 SOP 条款”；如果用户只是纯查数，可用一句话点评后省略本节；\n\
+            3. **ECharts 可视化配置**：仅当 need_chart = true 时输出，使用 ```echarts 代码块包裹**一个合法\
+            \ JSON**（不要注释、不要 JS 函数、不要省略号），并遵守：\n   - chart_type = line：xAxis.type\
+            \ 为 'category'，xAxis.data 为按时间升序的日期字符串；series[0].type 为 'line'，data 为数值数组；\n\
+            \   - chart_type = bar：xAxis.data 为分类名称，series[0].type 为 'bar'，data 为数值数组；\n\
+            \   - chart_type = pie：series[0].type 为 'pie'，series[0].data 为 [{\"name\"\
+            : \"...\", \"value\": 数值}]；\n   - 必须包含 title.text、tooltip、legend（饼图/多系列）、grid（直角坐标系）等基本配置，所有数值必须来自\
+            \ SQL 结果；\n   - 如果 SQL 执行失败或无数据，不要输出图表代码块，直接说明原因；\n4. **查询失败处理**：如果【SQL\
+            \ 执行结果】以「【SQL 执行失败】」开头，说明本次查询没有执行成功：严禁编造任何数字，不要输出图表，直接向用户说明查询失败，并给出 1～2\
+            \ 条下一步建议（例如换个问法、缩小时间范围或明确平台/选题）。\n\n当前执行参数：\n- need_chart：{{#1700000000003.need_chart#}}\n\
+            - chart_type：{{#1700000000003.chart_type#}}\n- need_sop：{{#1700000000003.need_sop#}}\n\
+            - SQL 语句：{{#1700000000031.safe_sql#}}\n- 安全校验状态：{{#1700000000031.is_safe#}}（{{#1700000000031.reason#}}）\n\
+            \n【SQL 执行结果】：\n{{#1798043783188.text#}}\n\n【复盘 SOP 知识库片段】：\n{{#1700000000033.result#}}"
+        - id: p-ana-usr
+          role: user
+          text: '{{#sys.query#}}'
+        selected: false
+        title: 数据分析 + SOP + ECharts
+        type: llm
+        variables: []
+      height: 149
+      id: '1700000000034'
+      position:
+        x: 2420
+        y: 520
+      positionAbsolute:
+        x: 2420
+        y: 520
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        answer: '{{#1700000000034.text#}}'
+        desc: 输出完整复盘分析与 ECharts 配置
+        selected: false
+        title: 回复（数据分析）
+        type: answer
+      height: 132
+      id: '1700000000035'
+      position:
+        x: 2680
+        y: 520
+      positionAbsolute:
+        x: 2680
+        y: 520
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        code: "def main(query: str) -> dict:\n    q = (query or \"\").strip()\n  \
+          \  hints = \"内容复盘分析SOP 异常诊断 根因 优化建议 完读率低 标题党 高曝光低点击 低涨粉率 低线索转化率\"\n    return\
+          \ {\"sop_query\": (q + \" \" + hints)[:300]}"
+        code_language: python3
+        desc: 把用户问题与 SOP 关键词拼成知识库检索词，保证召回《内容复盘分析 SOP》
+        outputs:
+          sop_query:
+            type: string
+        selected: false
+        title: 构造 SOP 检索词
+        type: code
+        variables:
+        - value_selector:
+          - '1700000000001'
+          - sys.query
+          variable: query
+      height: 97
+      id: '1700000000036'
+      position:
+        x: 1900
+        y: 520
+      positionAbsolute:
+        x: 1900
+        y: 520
+      selected: false
+      type: custom
+      width: 243
+    - data:
+        default_value:
+        - key: text
+          type: string
+          value: 【SQL 执行失败】数据库查询未成功，未返回任何数据行。请向用户说明本次查询没有执行成功，不要编造任何数字，也不要输出图表；可建议用户换个问法或缩小查询范围。
+        desc: 只读账号直连 MySQL 执行 SQL；失败时重试 1 次并降级为失败提示，不中断流程
+        error_strategy: default-value
+        is_team_authorization: true
+        output_schema: null
+        paramSchemas:
+        - auto_generate: null
+          default: mysql
+          form: llm
+          human_description:
+            en_US: Used for selecting the database type, mysql, oracle, oracle11g,
+              postgresql or mssql.
+            ja_JP: Used for selecting the database type, mysql, oracle, oracle11g,
+              postgresql or mssql.
+            pt_BR: Used for selecting the database type, mysql, oracle, oracle11g,
+              postgresql or mssql.
+            zh_Hans: 用于选择数据库类型，mysql、oracle、oracle11g、postgresql或mssql。
+          label:
+            en_US: Database type
+            ja_JP: Database type
+            pt_BR: Database type
+            zh_Hans: 数据库类型
+          llm_description: ''
+          max: null
+          min: null
+          name: db_type
+          options:
+          - label:
+              en_US: MySQL
+              ja_JP: MySQL
+              pt_BR: MySQL
+              zh_Hans: MySQL
+            value: mysql
+          - label:
+              en_US: Oracle
+              ja_JP: Oracle
+              pt_BR: Oracle
+              zh_Hans: Oracle
+            value: oracle
+          - label:
+              en_US: Oracle11g
+              ja_JP: Oracle11g
+              pt_BR: Oracle11g
+              zh_Hans: Oracle11g
+            value: oracle11g
+          - label:
+              en_US: PostgreSQL
+              ja_JP: PostgreSQL
+              pt_BR: PostgreSQL
+              zh_Hans: PostgreSQL
+            value: postgresql
+          - label:
+              en_US: Microsoft SQL Server
+              ja_JP: Microsoft SQL Server
+              pt_BR: Microsoft SQL Server
+              zh_Hans: Microsoft SQL Server
+            value: mssql
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: localhost
+          form: llm
+          human_description:
+            en_US: Database hostname or IP address (Original string, not URL-encoded
+              string).
+            ja_JP: Database hostname or IP address (Original string, not URL-encoded
+              string).
+            pt_BR: Database hostname or IP address (Original string, not URL-encoded
+              string).
+            zh_Hans: 数据库的主机名或IP地址（原始字符串，非URL编码字符串）。
+          label:
+            en_US: Database Host
+            ja_JP: Database Host
+            pt_BR: Database Host
+            zh_Hans: 数据库地址
+          llm_description: ''
+          max: null
+          min: null
+          name: db_host
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Database port.
+            ja_JP: Database port.
+            pt_BR: Database port.
+            zh_Hans: 数据库的端口。
+          label:
+            en_US: Port
+            ja_JP: Port
+            pt_BR: Port
+            zh_Hans: 端口
+          llm_description: ''
+          max: null
+          min: null
+          name: db_port
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Database username (Original string, not URL-encoded string).
+            ja_JP: Database username (Original string, not URL-encoded string).
+            pt_BR: Database username (Original string, not URL-encoded string).
+            zh_Hans: 数据库的用户名（原始字符串，非URL编码字符串）。
+          label:
+            en_US: Username
+            ja_JP: Username
+            pt_BR: Username
+            zh_Hans: 用户名
+          llm_description: ''
+          max: null
+          min: null
+          name: db_username
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Database password (Original string, not URL-encoded string).
+            ja_JP: Database password (Original string, not URL-encoded string).
+            pt_BR: Database password (Original string, not URL-encoded string).
+            zh_Hans: 数据库的密码（原始字符串，非URL编码字符串）。
+          label:
+            en_US: Password
+            ja_JP: Password
+            pt_BR: Password
+            zh_Hans: 密码
+          llm_description: ''
+          max: null
+          min: null
+          name: db_password
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: secret-input
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Database name (Original string, not URL-encoded string).
+            ja_JP: Database name (Original string, not URL-encoded string).
+            pt_BR: Database name (Original string, not URL-encoded string).
+            zh_Hans: 数据库的名称（原始字符串，非URL编码字符串）。
+          label:
+            en_US: Database name
+            ja_JP: Database name
+            pt_BR: Database name
+            zh_Hans: 库名
+          llm_description: ''
+          max: null
+          min: null
+          name: db_name
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 'Database properties, for example: alt_host=host1&alt_host=host2&ssl_cipher=%2Fpath%2Fto%2Fcrt'
+            ja_JP: 'Database properties, for example: alt_host=host1&alt_host=host2&ssl_cipher=%2Fpath%2Fto%2Fcrt'
+            pt_BR: 'Database properties, for example: alt_host=host1&alt_host=host2&ssl_cipher=%2Fpath%2Fto%2Fcrt'
+            zh_Hans: 数据库属性，例如：alt_host=host1&alt_host=host2&ssl_cipher=%2Fpath%2Fto%2Fcrt
+          label:
+            en_US: Database properties
+            ja_JP: Database properties
+            pt_BR: Database properties
+            zh_Hans: 数据库属性
+          llm_description: ''
+          max: null
+          min: null
+          name: db_properties
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 'SQL query statement, for example: select * from tbl_name'
+            ja_JP: 'SQL query statement, for example: select * from tbl_name'
+            pt_BR: 'SQL query statement, for example: select * from tbl_name'
+            zh_Hans: SQL查询语句，例如：select * from tbl_name
+          label:
+            en_US: Query SQL
+            ja_JP: Query SQL
+            pt_BR: Query SQL
+            zh_Hans: SQL查询语句
+          llm_description: 'SQL query statement, for example: select * from tbl_name'
+          max: null
+          min: null
+          name: query_sql
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: markdown
+          form: form
+          human_description:
+            en_US: Used for selecting the output format, markdown or json.
+            ja_JP: Used for selecting the output format, markdown or json.
+            pt_BR: Used for selecting the output format, markdown or json.
+            zh_Hans: 用于选择输出格式，markdown或json。
+          label:
+            en_US: Output format
+            ja_JP: Output format
+            pt_BR: Output format
+            zh_Hans: 输出格式
+          llm_description: ''
+          max: null
+          min: null
+          name: output_format
+          options:
+          - label:
+              en_US: MARKDOWN
+              ja_JP: MARKDOWN
+              pt_BR: MARKDOWN
+              zh_Hans: MARKDOWN
+            value: markdown
+          - label:
+              en_US: JSON
+              ja_JP: JSON
+              pt_BR: JSON
+              zh_Hans: JSON
+            value: json
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: select
+        params:
+          db_host: host.docker.internal
+          db_name: self_media_analytics
+          db_password: YOUR_DB_PASSWORD
+          db_port: 3306
+          db_properties: ''
+          db_type: mysql
+          db_username: dify_reader
+          output_format: markdown
+          query_sql: ''
+        provider_id: junjiem/db_query/db_query
+        provider_name: junjiem/db_query/db_query
+        provider_type: builtin
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 1500
+        selected: false
+        title: SQL查询
+        tool_configurations:
+          output_format: markdown
+        tool_description: 数据库SQL查询工具。
+        tool_label: SQL查询
+        tool_name: sql_query
+        tool_parameters:
+          db_host:
+            type: constant
+            value: host.docker.internal
+          db_name:
+            type: constant
+            value: self_media_analytics
+          db_password:
+            type: constant
+            value: YOUR_DB_PASSWORD
+          db_port:
+            type: constant
+            value: 3306
+          db_type:
+            type: constant
+            value: mysql
+          db_username:
+            type: constant
+            value: dify_reader
+          query_sql:
+            type: variable
+            value:
+            - '1700000000031'
+            - safe_sql
+        type: tool
+      height: 214
+      id: '1798043783188'
+      position:
+        x: 1640
+        y: 526.2911681887075
+      positionAbsolute:
+        x: 1640
+        y: 526.2911681887075
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        code: "def main(query: str) -> dict:\n    q = (query or \"\").strip()\n\n\
+          \    # 1) 口语化的症状/诊断描述 -> SOP 与指标术语\n    symptom_rules = [\n        ((\"\
+          加微\", \"加微信\", \"微信\", \"私信\", \"领资料\", \"留线索\", \"线索\", \"咨询\", \"转化\"\
+          , \"成交\", \"变现\", \"没人加\", \"没线索\"),\n         \"线索转化率 线索率 CTA 行动号召 低门槛交付物\
+          \ 低线索转化\"),\n        ((\"涨粉\", \"关注\", \"掉粉\", \"转粉\", \"没人关注\"),\n    \
+          \     \"涨粉率 新增粉丝 关注理由 系列预告\"),\n        ((\"完读\", \"完播\", \"读完\", \"看到最后\"\
+          , \"跳出\", \"划走\", \"没看完\"),\n         \"完读率 完播率 标题党 结论前置\"),\n        ((\"\
+          点击\", \"曝光\", \"没人点\", \"打开率\", \"封面\"),\n         \"点击率 CTR 高曝光低点击 标题 封面\"\
+          ),\n        ((\"收藏\", \"点赞\", \"评论\", \"转发\", \"互动\", \"分享\"),\n       \
+          \  \"互动率 收藏率 CES 互动权重\"),\n    ]\n    # 2) 方法论类问题 -> 对应文档与章节术语\n    method_rules\
+          \ = [\n        ((\"标题\", \"开头\", \"钩子\", \"爆款\", \"起名\"),\n         \"高点击标题与开头钩子指南\
+          \ 标题公式 避坑型 数字清单 反常识 开头钩子 标题党雷区\"),\n        ((\"选题\", \"发什么\", \"下周\", \"\
+          排期\", \"配比\", \"比例\", \"一周发几篇\"),\n         \"选题矩阵 4:4:2 选题配比 选题标签 调整比例\"\
+          ),\n        ((\"几点发\", \"发布时间\", \"什么时候发\", \"发文时间\", \"时段\", \"黄金\"),\n\
+          \         \"选题矩阵与发布时间建议 黄金发布时段 避坑时段\"),\n        ((\"一鱼多吃\", \"多平台分发\",\
+          \ \"分发\", \"同步发\", \"一稿多发\", \"改写\"),\n         \"选题矩阵与发布时间建议 一鱼多吃 多平台分发\
+          \ 改写顺序\"),\n        ((\"推荐机制\", \"推荐\", \"限流\", \"流量\", \"权重\", \"算法\",\
+          \ \"平台机制\"),\n         \"多平台推荐机制与指标口径 推荐权重 CES 平台差异\"),\n        ((\"指标\"\
+          , \"怎么算\", \"口径\", \"公式\", \"基准\", \"多少算好\", \"健康\"),\n         \"多平台推荐机制与指标口径\
+          \ 指标口径 计算公式 健康度基准\"),\n    ]\n\n    parts = []\n    hit_symptom = False\n\
+          \    for triggers, terms in symptom_rules:\n        if any(t in q for t\
+          \ in triggers):\n            parts.append(terms)\n            hit_symptom\
+          \ = True\n    for triggers, terms in method_rules:\n        if any(t in\
+          \ q for t in triggers):\n            parts.append(terms)\n\n    # 3) 命中症状词时补\
+          \ SOP 检索词，保证召回《内容复盘分析SOP》\n    if hit_symptom:\n        parts.append(\"\
+          内容复盘分析SOP 异常诊断 根因 排查动作 整改建议 复盘\")\n\n    # 4) 去重拼接，原问题始终保留在最前面\n    seen\
+          \ = []\n    for seg in parts:\n        if seg not in seen:\n           \
+          \ seen.append(seg)\n    extra = \" \".join(seen)\n    search_query = (q\
+          \ + \" \" + extra).strip() if extra else q\n    return {\"search_query\"\
+          : search_query[:400]}\n"
+        code_language: python3
+        desc: 把口语化问题改写为带知识库术语的检索词，解决“加微信/没人看”这类说法召回不到 03 SOP 的问题
+        outputs:
+          search_query:
+            type: string
+        selected: false
+        title: 改写 RAG 检索词
+        type: code
+        variables:
+        - value_selector:
+          - '1700000000001'
+          - sys.query
+          variable: query
+      height: 97
+      id: '1798035688004'
+      position:
+        x: 1120
+        y: 280
+      positionAbsolute:
+        x: 1120
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    viewport:
+      x: -716.2583484311333
+      y: -14.188299462032205
+      zoom: 0.7578582832551992
